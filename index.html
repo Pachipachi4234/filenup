@@ -73,9 +73,9 @@
 
             <div class="flex items-center gap-2 sm:gap-3">
                 <!-- 接続ステータスバッジ -->
-                <div id="connection-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                    <span id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                    <span id="connection-text">デモモード</span>
+                <div id="connection-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span id="connection-text">Supabase接続中</span>
                 </div>
 
                 <!-- 設定ボタン -->
@@ -397,7 +397,7 @@
 
             <div class="py-4 flex flex-col gap-4">
                 <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    PCとスマホ間でデータを同期するには、ご自身のSupabaseプロジェクトのURLとAnon Keyを設定してください。未設定の場合はこのブラウザ内のみで動作するデモモードになります。
+                    デフォルトのSupabaseプロジェクトに自動接続されています。別のプロジェクトへ接続先を変更したい場合のみ以下を編集してください。
                 </p>
 
                 <div>
@@ -415,7 +415,7 @@
                         設定を保存して接続
                     </button>
                     <button type="button" id="clear-sb-btn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors">
-                        設定を解除（デモモード）
+                        デフォルト設定に戻す
                     </button>
                 </div>
 
@@ -472,7 +472,7 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
 
     <script>
         /**
-         * DirectDrop アプリケーションメインロジック
+         * filenup! アプリケーションメインロジック
          * 注意: 絵文字は一切使用しないこと
          */
         (function () {
@@ -485,6 +485,10 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                 HISTORY: 'filenup_send_history',
                 DEMO_DB: 'filenup_demo_transfers'
             };
+
+            // デフォルトのSupabase自動接続設定
+            const DEFAULT_SUPABASE_URL = 'https://nqfrmceiwchaeyjlgvil.supabase.co';
+            const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_zvWjyDspvXIOt4tJY5cEwA_lsMmw5rs';
 
             // アプリケーション状態
             const state = {
@@ -656,19 +660,18 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                 }
 
                 const now = new Date();
-                const year = String(now.getFullYear()); // 4桁
-                const month = String(now.getMonth() + 1).padStart(2, '0'); // 2桁
-                const day = String(now.getDate()).padStart(2, '0'); // 2桁
-                const hours = String(now.getHours()).padStart(2, '0'); // 2桁(24時間表記)
-                const minutes = String(now.getMinutes()).padStart(2, '0'); // 2桁
-                const seconds = String(now.getSeconds()).padStart(2, '0'); // 2桁
-                // ミリ秒(0〜999)を2桁に調整して日時部分を計16桁にする
-                const millis2 = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0'); // 2桁
+                const year = String(now.getFullYear());
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                const millis2 = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
 
-                const datePart = `${year}${month}${day}${hours}${minutes}${seconds}${millis2}`; // 16桁
-                const randomPart = generateRandomAlphanumeric(5); // 5桁
+                const datePart = `${year}${month}${day}${hours}${minutes}${seconds}${millis2}`;
+                const randomPart = generateRandomAlphanumeric(5);
 
-                return `${datePart}${randomPart}`; // 合計21桁
+                return `${datePart}${randomPart}`;
             }
 
             /**
@@ -749,16 +752,15 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                 const newFiles = Array.from(fileList);
                 state.selectedFiles = [...state.selectedFiles, ...newFiles];
                 renderSelectedFiles();
-                // ファイルアップロード時に現在時刻ベースの21桁（または10桁）パスワードを生成
                 refreshPasswordPreview();
             }
 
             /**
-             * Supabaseクライアント初期化
+             * Supabaseクライアント初期化（自動接続対応）
              */
             function initSupabase() {
-                const url = localStorage.getItem(STORAGE_KEYS.SB_URL) || '';
-                const key = localStorage.getItem(STORAGE_KEYS.SB_KEY) || '';
+                const url = localStorage.getItem(STORAGE_KEYS.SB_URL) || DEFAULT_SUPABASE_URL;
+                const key = localStorage.getItem(STORAGE_KEYS.SB_KEY) || DEFAULT_SUPABASE_ANON_KEY;
                 els.sbUrlInput.value = url;
                 els.sbKeyInput.value = key;
 
@@ -938,7 +940,6 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                         // --- Supabase 本番アップロード ---
                         for (let i = 0; i < files.length; i++) {
                             const file = files[i];
-                            // Storageパスに日本語が含まれるとエラーになる場合があるため安全なファイル名キーを生成
                             const ext = file.name.includes('.') ? '.' + file.name.split('.').pop() : '';
                             const safeStoragePath = `${password}/${Date.now()}_${i}${ext}`;
 
@@ -987,9 +988,8 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                         // --- デモモード（ローカルストレージ保存） ---
                         for (let i = 0; i < files.length; i++) {
                             const file = files[i];
-                            // デモ用にDataURLとして保持（サイズ制限に注意）
                             if (file.size > 2 * 1024 * 1024) {
-                                throw new Error('デモモードでは1ファイル2MB以下にしてください（Supabase設定時は大容量に対応します）');
+                                throw new Error('デモモードでは1ファイル2MB以下にしてください');
                             }
                             const dataUrl = await readFileAsDataURL(file);
                             uploadedFilesMeta.push({
@@ -1224,7 +1224,6 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
             async function triggerFileDownload(fileObj) {
                 if (!fileObj || !fileObj.url) return;
                 try {
-                    // DataURL（デモモード）の場合
                     if (fileObj.url.startsWith('data:')) {
                         const a = document.createElement('a');
                         a.href = fileObj.url;
@@ -1235,7 +1234,6 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                         return;
                     }
 
-                    // Supabase Storage URLの場合はBlob取得して元のファイル名で保存
                     const response = await fetch(fileObj.url);
                     if (!response.ok) throw new Error('ダウンロードに失敗しました');
                     const blob = await response.blob();
@@ -1248,7 +1246,6 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                     document.body.removeChild(a);
                     setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
                 } catch (err) {
-                    // フォールバックとして新しいタブで開く
                     window.open(fileObj.url, '_blank');
                 }
             }
@@ -1425,7 +1422,7 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                     }
                 });
 
-                // Supabase設定保存・解除
+                // Supabase設定保存・デフォルト復元
                 els.saveSbBtn.addEventListener('click', () => {
                     const url = els.sbUrlInput.value.trim();
                     const key = els.sbKeyInput.value.trim();
@@ -1444,7 +1441,7 @@ create policy "Public Delete" on storage.objects for delete using (bucket_id = '
                     localStorage.removeItem(STORAGE_KEYS.SB_URL);
                     localStorage.removeItem(STORAGE_KEYS.SB_KEY);
                     initSupabase();
-                    showToast('Supabase接続設定を解除し、デモモードに切り替えました');
+                    showToast('デフォルトのSupabase接続設定に戻しました', 'success');
                 });
 
                 // SQLコピー
