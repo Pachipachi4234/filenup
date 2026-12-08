@@ -1,532 +1,1473 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ファイル・メッセージ転送</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --text: #1e293b;
-      --border: #cbd5e1;
-      --muted: #64748b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-    }
-    .container {
-      width: 100%;
-      max-width: 600px;
-      background: var(--card);
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-      padding: 24px;
-    }
-    h1 {
-      font-size: 1.25rem;
-      margin: 0 0 20px 0;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .section { display: none; }
-    .section.active { display: block; }
-    .form-group { margin-bottom: 16px; }
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    input[type="text"], textarea, select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.95rem;
-    }
-    textarea { resize: vertical; min-height: 80px; }
-    .file-upload-btn {
-      display: inline-block;
-      padding: 10px 16px;
-      background: #e2e8f0;
-      color: var(--text);
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    .file-upload-btn:hover { background: #cbd5e1; }
-    input[type="file"] { display: none; }
-    .file-list {
-      margin-top: 10px;
-      padding: 0;
-      list-style: none;
-      font-size: 0.85rem;
-    }
-    .file-list li {
-      padding: 8px;
-      background: var(--bg);
-      border-radius: 4px;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      word-break: break-all;
-    }
-    .id-badge {
-      font-family: monospace;
-      background: #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      margin-left: 8px;
-      white-space: nowrap;
-    }
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .checkbox-row input { width: auto; }
-    .btn-primary {
-      width: 100%;
-      padding: 12px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { background: var(--muted); cursor: not-allowed; }
-    .result-box {
-      margin-top: 16px;
-      padding: 16px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      display: none;
-    }
-    .pass-display {
-      font-family: monospace;
-      font-size: 1.25rem;
-      font-weight: bold;
-      letter-spacing: 1px;
-      padding: 8px;
-      background: #fff;
-      border: 1px dashed var(--primary);
-      text-align: center;
-      margin: 8px 0;
-      user-select: all;
-    }
-    .dl-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-top: 8px;
-    }
-    .dl-link {
-      padding: 6px 12px;
-      background: var(--primary);
-      color: #fff;
-      text-decoration: none;
-      border-radius: 4px;
-      font-size: 0.85rem;
-    }
-    .status-msg {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      color: #dc2626;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>filenup! - ファイル・メッセージ転送システム</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0a0f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスクロールバーと微調整 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+        .tab-indicator {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 
-<div class="container">
-  <h1>ファイル・メッセージ転送</h1>
+    <!-- トースト通知コンテナ -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('send')">送信する</button>
-    <button class="tab-btn" onclick="switchTab('receive')">受信する</button>
-  </div>
-
-  <!-- 送信画面 -->
-  <div id="send-section" class="section active">
-    <div class="form-group">
-      <label class="file-upload-btn">
-        アップロード（複数選択可）
-        <input type="file" id="file-input" multiple onchange="handleFileSelect(event)">
-      </label>
-      <ul id="file-list" class="file-list"></ul>
-    </div>
-
-    <div class="form-group">
-      <label for="subject">件名</label>
-      <input type="text" id="subject" placeholder="件名を入力">
-    </div>
-
-    <div class="form-group">
-      <label for="message">メッセージ</label>
-      <textarea id="message" placeholder="メッセージを入力"></textarea>
-    </div>
-
-    <div class="form-group">
-      <div class="checkbox-row">
-        <input type="checkbox" id="auto-pass" checked onchange="togglePasswordInput()">
-        <label for="auto-pass" style="margin:0;">パスワード自動生成（有効時：ランダム英数字10桁）</label>
-      </div>
-      <input type="text" id="custom-pass" placeholder="任意のパスワードを入力" style="display:none;">
-    </div>
-
-    <div class="form-group">
-      <label for="expire-days">自動消去日数</label>
-      <select id="expire-days">
-        <option value="1">1日</option>
-        <option value="3">3日</option>
-        <option value="7" selected>7日</option>
-        <option value="30">30日</option>
-        <option value="0">無期限</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="max-downloads">ダウンロード制限人数</label>
-      <select id="max-downloads">
-        <option value="1">1人まで</option>
-        <option value="3">3人まで</option>
-        <option value="5">5人まで</option>
-        <option value="10">10人まで</option>
-        <option value="0" selected>無制限</option>
-      </select>
-    </div>
-
-    <button id="send-btn" class="btn-primary" onclick="sendData()">送信</button>
-    <div id="send-status" class="status-msg"></div>
-
-    <div id="send-result" class="result-box">
-      <div>アップロードが完了しました。以下のパスワードを受信側で入力してください。</div>
-      <div id="generated-pass-display" class="pass-display"></div>
-    </div>
-  </div>
-
-  <!-- 受信画面 -->
-  <div id="receive-section" class="section">
-    <div class="form-group">
-      <label for="receive-pass">パスワードを入力してください</label>
-      <input type="text" id="receive-pass" placeholder="パスワードを入力">
-    </div>
-
-    <button id="receive-btn" class="btn-primary" onclick="receiveData()">受信</button>
-    <div id="receive-status" class="status-msg"></div>
-
-    <div id="receive-result" class="result-box">
-      <div class="form-group">
-        <strong>件名:</strong> <span id="res-subject"></span>
-      </div>
-      <div class="form-group">
-        <strong>メッセージ:</strong>
-        <div id="res-message" style="white-space: pre-wrap; margin-top:4px; padding:8px; background:#fff; border-radius:4px;"></div>
-      </div>
-      <div class="form-group">
-        <strong>添付ファイル:</strong>
-        <div id="res-files"></div>
-      </div>
-      <div style="font-size:0.8rem; color:var(--muted); margin-top:8px;">
-        現在の受け取りカウント: <span id="res-count"></span>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  // ==========================================
-  // Supabase 設定（ここを書き換えてください）
-  // ==========================================
-  const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-  let selectedFiles = [];
-
-  function switchTab(tab) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    if (tab === 'send') {
-      document.querySelectorAll('.tab-btn')[0].classList.add('active');
-      document.getElementById('send-section').classList.add('active');
-    } else {
-      document.querySelectorAll('.tab-btn')[1].classList.add('active');
-      document.getElementById('receive-section').classList.add('active');
-    }
-  }
-
-  function togglePasswordInput() {
-    const isAuto = document.getElementById('auto-pass').checked;
-    document.getElementById('custom-pass').style.display = isAuto ? 'none' : 'block';
-  }
-
-  // ランダム英数字生成
-  function generateRandomString(length) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let result = '';
-    const array = new Uint32Array(length);
-    window.crypto.getRandomValues(array);
-    for (let i = 0; i < length; i++) {
-      result += chars[array[i] % chars.length];
-    }
-    return result;
-  }
-
-  // 21桁ID生成: YYYY(4) + MM(2) + DD(2) + HH(2) + mm(2) + ss(2) + mmm(2桁化/仕様準拠) + 5桁ランダム = 21桁
-  // ※年4+月2+日2+時2+分2+秒2+ミリ秒2(10ms単位で0埋め2桁)+ランダム5 = 計21桁
-  function generate21DigitId() {
-    const now = new Date();
-    const yyyy = String(now.getFullYear());
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    const hh = String(now.getHours()).padStart(2, '0');
-    const min = String(now.getMinutes()).padStart(2, '0');
-    const ss = String(now.getSeconds()).padStart(2, '0');
-    // 合計21桁に合わせるためミリ秒を2桁（00-99）でゼロ埋め
-    const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
-    const rand = generateRandomString(5);
-    return `${yyyy}${mm}${dd}${hh}${min}${ss}${ms}${rand}`;
-  }
-
-  function handleFileSelect(event) {
-    const files = Array.from(event.target.files);
-    const listEl = document.getElementById('file-list');
-    listEl.innerHTML = '';
-    selectedFiles = [];
-
-    files.forEach(file => {
-      const fileId = generate21DigitId();
-      selectedFiles.push({ file, fileId });
-
-      const li = document.createElement('li');
-      li.innerHTML = `<span>${escapeHtml(file.name)}</span><span class="id-badge">ID: ${fileId}</span>`;
-      listEl.appendChild(li);
-    });
-  }
-
-  async function sendData() {
-    const statusEl = document.getElementById('send-status');
-    const resultEl = document.getElementById('send-result');
-    const sendBtn = document.getElementById('send-btn');
-
-    statusEl.textContent = '';
-    resultEl.style.display = 'none';
-
-    const subject = document.getElementById('subject').value.trim();
-    const message = document.getElementById('message').value.trim();
-    const isAutoPass = document.getElementById('auto-pass').checked;
-    const customPass = document.getElementById('custom-pass').value.trim();
-    const expireDays = parseInt(document.getElementById('expire-days').value, 10);
-    const maxDownloads = parseInt(document.getElementById('max-downloads').value, 10);
-
-    if (selectedFiles.length === 0 && !subject && !message) {
-      statusEl.textContent = 'ファイル、件名、メッセージのいずれかを入力してください。';
-      return;
-    }
-
-    const password = isAutoPass ? generateRandomString(10) : customPass;
-    if (!password) {
-      statusEl.textContent = 'パスワードを入力してください。';
-      return;
-    }
-
-    sendBtn.disabled = true;
-    sendBtn.textContent = '送信中...';
-
-    try {
-      const uploadedFilesMeta = [];
-
-      // ファイルをSupabase Storageへアップロード
-      for (const item of selectedFiles) {
-        const ext = item.file.name.includes('.') ? '.' + item.file.name.split('.').pop() : '';
-        const storagePath = `${item.fileId}${ext}`;
-
-        const { error: uploadError } = await supabaseClient.storage
-          .from('transfers')
-          .upload(storagePath, item.file);
-
-        if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabaseClient.storage
-          .from('transfers')
-          .getPublicUrl(storagePath);
-
-        uploadedFilesMeta.push({
-          fileId: item.fileId,
-          originalName: item.file.name,
-          url: urlData.publicUrl
-        });
-      }
-
-      // 有効期限計算
-      let expiresAt = null;
-      if (expireDays > 0) {
-        const expDate = new Date();
-        expDate.setDate(expDate.getDate() + expireDays);
-        expiresAt = expDate.toISOString();
-      }
-
-      // データベースへ保存
-      const { error: dbError } = await supabaseClient
-        .from('transfers')
-        .insert([{
-          password: password,
-          subject: subject,
-          message: message,
-          files: uploadedFilesMeta,
-          max_downloads: maxDownloads === 0 ? null : maxDownloads,
-          download_count: 0,
-          expires_at: expiresAt
-        }]);
-
-      if (dbError) throw dbError;
-
-      document.getElementById('generated-pass-display').textContent = password;
-      resultEl.style.display = 'block';
-    } catch (err) {
-      statusEl.textContent = 'エラーが発生しました: ' + (err.message || err);
-    } finally {
-      sendBtn.disabled = false;
-      sendBtn.textContent = '送信';
-    }
-  }
-
-  async function receiveData() {
-    const statusEl = document.getElementById('receive-status');
-    const resultEl = document.getElementById('receive-result');
-    const receiveBtn = document.getElementById('receive-btn');
-
-    statusEl.textContent = '';
-    resultEl.style.display = 'none';
-
-    const pass = document.getElementById('receive-pass').value.trim();
-    if (!pass) {
-      statusEl.textContent = 'パスワードを入力してください。';
-      return;
-    }
-
-    receiveBtn.disabled = true;
-    receiveBtn.textContent = '確認中...';
-
-    try {
-      const { data, error } = await supabaseClient
-        .from('transfers')
-        .select('*')
-        .eq('password', pass)
-        .single();
-
-      if (error || !data) {
-        statusEl.textContent = '該当するデータが見つかりません。パスワードを確認してください。';
-        return;
-      }
-
-      // 有効期限チェック
-      if (data.expires_at && new Date(data.expires_at) < new Date()) {
-        statusEl.textContent = 'このデータの有効期限は切れています。';
-        return;
-      }
-
-      // ダウンロード人数制限チェック
-      if (data.max_downloads !== null && data.download_count >= data.max_downloads) {
-        statusEl.textContent = 'ダウンロード制限人数に達しているため受け取れません。';
-        return;
-      }
-
-      // カウントを+1更新
-      const newCount = data.download_count + 1;
-      const { error: updateError } = await supabaseClient
-        .from('transfers')
-        .update({ download_count: newCount })
-        .eq('id', data.id);
-
-      if (updateError) throw updateError;
-
-      // 結果表示
-      document.getElementById('res-subject').textContent = data.subject || '（なし）';
-      document.getElementById('res-message').textContent = data.message || '（なし）';
-      document.getElementById('res-count').textContent = data.max_downloads
-        ? `${newCount} / ${data.max_downloads} 回`
-        : `${newCount} 回（無制限）`;
-
-      const filesContainer = document.getElementById('res-files');
-      filesContainer.innerHTML = '';
-
-      if (data.files && data.files.length > 0) {
-        data.files.forEach(f => {
-          const div = document.createElement('div');
-          div.className = 'dl-item';
-          div.innerHTML = `
-            <div>
-              <div>${escapeHtml(f.originalName)}</div>
-              <div style="font-size:0.75rem; color:var(--muted);">ID: ${f.fileId}</div>
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-600/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">filenup!</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">デバイス間ダイレクト転送</p>
+                </div>
             </div>
-            <a href="${f.url}" target="_blank" download="${escapeHtml(f.originalName)}" class="dl-link">ダウンロード</a>
-          `;
-          filesContainer.appendChild(div);
-        });
-      } else {
-        filesContainer.textContent = '（添付ファイルなし）';
-      }
 
-      resultEl.style.display = 'block';
-    } catch (err) {
-      statusEl.textContent = 'エラーが発生しました: ' + (err.message || err);
-    } finally {
-      receiveBtn.disabled = false;
-      receiveBtn.textContent = '受信';
-    }
-  }
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 接続ステータスバッジ -->
+                <div id="connection-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                    <span id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    <span id="connection-text">デモモード</span>
+                </div>
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/[&<>"']/g, m => ({
-      '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
-    }[m]));
-  }
-</script>
+                <!-- 設定ボタン -->
+                <button id="open-settings-btn" type="button" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500" title="Supabase接続設定">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
 
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+
+        <!-- タブナビゲーション -->
+        <div class="bg-slate-200/70 dark:bg-slate-900 p-1 rounded-2xl grid grid-cols-3 relative border border-slate-200/80 dark:border-slate-800">
+            <button type="button" data-tab="send" class="tab-btn relative z-10 py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors text-indigo-600 dark:text-white bg-white dark:bg-slate-800 shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>送信</span>
+            </button>
+            <button type="button" data-tab="receive" class="tab-btn relative z-10 py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>受信</span>
+            </button>
+            <button type="button" data-tab="history" class="tab-btn relative z-10 py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>履歴</span>
+                <span id="history-count-badge" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">0</span>
+            </button>
+        </div>
+
+        <!-- ==================== 1. 送信タブ ==================== -->
+        <section id="panel-send" class="tab-panel flex flex-col gap-5">
+            <!-- 送信完了結果カード（初期非表示） -->
+            <div id="send-result-card" class="hidden bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-emerald-950 dark:text-emerald-200">転送データの登録が完了しました</h2>
+                            <p class="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">受信側の端末で以下のパスワードを入力してください</p>
+                        </div>
+                    </div>
+                    <button type="button" id="reset-send-btn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        新規作成
+                    </button>
+                </div>
+
+                <div class="mt-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="overflow-x-auto">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block mb-1">発行パスワード (<span id="result-pw-length">21</span>桁)</span>
+                        <div id="result-password-text" class="font-mono text-lg sm:text-xl font-bold tracking-wider text-slate-900 dark:text-white select-all"></div>
+                    </div>
+                    <button type="button" id="copy-result-pw-btn" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span>コピー</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 送信フォーム -->
+            <form id="send-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-5">
+                
+                <!-- ファイルアップロードエリア -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-sm font-semibold text-slate-800 dark:text-slate-200">ファイルアップロード（複数選択可）</label>
+                        <span id="file-summary-badge" class="text-xs text-slate-500 dark:text-slate-400">0件選択中</span>
+                    </div>
+                    
+                    <div id="drop-zone" class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-slate-950/40 group">
+                        <input type="file" id="file-input" multiple class="hidden">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">ファイルをドラッグ＆ドロップ、またはタップして選択</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">テキストメッセージのみを送信する場合はファイル選択不要です</p>
+                    </div>
+
+                    <!-- 選択済みファイルリスト -->
+                    <ul id="selected-files-list" class="mt-3 flex flex-col gap-2 empty:hidden"></ul>
+                </div>
+
+                <!-- 件名 & メッセージ -->
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label for="input-subject" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">件名</label>
+                        <input type="text" id="input-subject" placeholder="例: 会議資料の共有、メモなど（省略可）" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-shadow">
+                    </div>
+
+                    <div>
+                        <label for="input-message" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">メッセージ</label>
+                        <textarea id="input-message" rows="3" placeholder="URLやテキストメモを入力できます..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-shadow resize-y"></textarea>
+                    </div>
+                </div>
+
+                <!-- パスワード設定ボックス -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">生成される転送パスワード</span>
+                            <span id="pw-mode-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-medium">21桁 (日時16桁+英数字5桁)</span>
+                        </div>
+                        <button type="button" id="regenerate-pw-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 py-1 px-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>再生成</span>
+                        </button>
+                    </div>
+
+                    <!-- 生成パスワードプレビュー -->
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <code id="preview-password" class="font-mono text-sm sm:text-base font-semibold tracking-wider text-slate-900 dark:text-white overflow-x-auto"></code>
+                        <span id="preview-pw-count" class="text-xs font-mono text-slate-400 shrink-0">21文字</span>
+                    </div>
+
+                    <!-- パスワードの時間削除スイッチ -->
+                    <label class="flex items-center justify-between gap-3 pt-1 cursor-pointer select-none">
+                        <div>
+                            <span class="text-sm font-medium text-slate-800 dark:text-slate-200 block">パスワードの時間削除（短縮パスワード化）</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block">有効にすると日時部分を削除し、ランダムな英数字10桁になります</span>
+                        </div>
+                        <div class="relative inline-flex items-center shrink-0">
+                            <input type="checkbox" id="toggle-short-pw" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- オプション選択（自動消去日数 & ダウンロード制限人数） -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="select-expiry" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">自動消去日数</label>
+                        <div class="relative">
+                            <select id="select-expiry" class="w-full appearance-none px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="1">1日</option>
+                                <option value="3">3日</option>
+                                <option value="7" selected>7日</option>
+                                <option value="14">14日</option>
+                                <option value="30">30日</option>
+                                <option value="unlimited">無期限</option>
+                            </select>
+                            <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="select-limit" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">ダウンロード制限人数</label>
+                        <div class="relative">
+                            <select id="select-limit" class="w-full appearance-none px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="1">1人</option>
+                                <option value="3">3人</option>
+                                <option value="5">5人</option>
+                                <option value="10">10人</option>
+                                <option value="unlimited" selected>無制限</option>
+                            </select>
+                            <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 送信ボタン -->
+                <button type="submit" id="submit-send-btn" class="w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                    <span id="submit-send-text">送信してパスワードを発行</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- ==================== 2. 受信タブ ==================== -->
+        <section id="panel-receive" class="tab-panel hidden flex flex-col gap-5">
+            <!-- パスワード入力カード -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1">パスワードを入力して受信</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">送信側で発行された21桁または10桁のパスワードを入力してください</p>
+
+                <form id="receive-form" class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <input type="text" id="receive-pw-input" placeholder="パスワードを入力..." autocomplete="off" spellcheck="false" class="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-sm sm:text-base text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" id="clear-receive-input" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" title="クリア">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <button type="submit" id="submit-receive-btn" class="py-3 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2 shrink-0 disabled:opacity-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <span id="submit-receive-text">照会して受け取る</span>
+                    </button>
+                </form>
+
+                <!-- 受信エラー表示ボックス -->
+                <div id="receive-error-box" class="hidden mt-4 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>
+                        <h3 class="text-sm font-semibold text-rose-900 dark:text-rose-200">受け取りできませんでした</h3>
+                        <p id="receive-error-msg" class="text-xs text-rose-700 dark:text-rose-400 mt-0.5"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 受信データ詳細表示カード -->
+            <div id="received-data-card" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-5">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-2">
+                            受信完了 (カウント +1)
+                        </span>
+                        <h3 id="recv-subject" class="text-lg font-bold text-slate-900 dark:text-white">無題の転送データ</h3>
+                    </div>
+                    <div class="text-right text-xs text-slate-500 dark:text-slate-400 flex flex-col gap-1">
+                        <span id="recv-count-status">ダウンロード数: 1 / 無制限</span>
+                        <span id="recv-expiry-status">有効期限: 無期限</span>
+                    </div>
+                </div>
+
+                <!-- 受信メッセージ -->
+                <div id="recv-message-wrapper" class="hidden">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">メッセージ内容</span>
+                        <button type="button" id="copy-recv-msg-btn" class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>テキストをコピー</span>
+                        </button>
+                    </div>
+                    <div id="recv-message-content" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words leading-relaxed"></div>
+                </div>
+
+                <!-- 受信ファイル一覧 -->
+                <div id="recv-files-wrapper" class="hidden flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">添付ファイル (<span id="recv-file-count">0</span>件)</span>
+                        <button type="button" id="download-all-btn" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span>すべて順番にダウンロード</span>
+                        </button>
+                    </div>
+                    <ul id="recv-files-list" class="flex flex-col gap-2"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. 履歴タブ ==================== -->
+        <section id="panel-history" class="tab-panel hidden flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">この端末からの送信履歴</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">ブラウザのローカルストレージに保存された履歴です</p>
+                </div>
+                <button type="button" id="clear-history-btn" class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline px-2 py-1">
+                    履歴をすべて消去
+                </button>
+            </div>
+
+            <div id="history-empty-state" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">送信履歴はまだありません</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ファイルやメッセージを送信するとここにパスワードが記録されます</p>
+            </div>
+
+            <ul id="history-list" class="flex flex-col gap-3"></ul>
+        </section>
+
+    </main>
+
+    <!-- ==================== Supabase設定モーダル ==================== -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl my-auto max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                        </svg>
+                    </div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Supabase 接続設定</h2>
+                </div>
+                <button type="button" id="close-settings-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="py-4 flex flex-col gap-4">
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    PCとスマホ間でデータを同期するには、ご自身のSupabaseプロジェクトのURLとAnon Keyを設定してください。未設定の場合はこのブラウザ内のみで動作するデモモードになります。
+                </p>
+
+                <div>
+                    <label for="sb-url-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase Project URL</label>
+                    <input type="url" id="sb-url-input" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="sb-key-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase Anon Public Key</label>
+                    <input type="password" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" id="save-sb-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+                        設定を保存して接続
+                    </button>
+                    <button type="button" id="clear-sb-btn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors">
+                        設定を解除（デモモード）
+                    </button>
+                </div>
+
+                <!-- セットアップ用SQLガイド -->
+                <div class="mt-2 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Supabase 初期セットアップSQL</span>
+                        <button type="button" id="copy-sql-btn" class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>SQLをコピー</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+                        Supabaseの SQL Editor に以下のコードを貼り付けて実行すると、必要なテーブルとStorageバケットが自動作成されます。
+                    </p>
+                    <pre id="setup-sql-code" class="p-3 rounded-xl bg-slate-950 text-slate-200 font-mono text-[11px] overflow-x-auto leading-relaxed border border-slate-800 select-all">-- 1. 転送メタデータ用テーブル作成
+create table if not exists public.transfers (
+  id uuid default gen_random_uuid() primary key,
+  password text unique not null,
+  subject text,
+  message text,
+  files jsonb default '[]'::jsonb,
+  expires_at timestamptz,
+  max_downloads integer,
+  download_count integer default 0 not null,
+  created_at timestamptz default now() not null
+);
+
+-- インデックス作成
+create index if not exists idx_transfers_password on public.transfers(password);
+
+-- RLS(行レベルセキュリティ)設定
+alter table public.transfers enable row level security;
+create policy "Allow public insert" on public.transfers for insert with check (true);
+create policy "Allow public select" on public.transfers for select using (true);
+create policy "Allow public update" on public.transfers for update using (true);
+create policy "Allow public delete" on public.transfers for delete using (true);
+
+-- 2. ファイル保存用Storageバケット作成
+insert into storage.buckets (id, name, public)
+values ('transfers', 'transfers', true)
+on conflict (id) do nothing;
+
+-- Storageアクセスポリシー設定
+create policy "Public Upload" on storage.objects for insert with check (bucket_id = 'transfers');
+create policy "Public Read" on storage.objects for select using (bucket_id = 'transfers');
+create policy "Public Delete" on storage.objects for delete using (bucket_id = 'transfers');</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * DirectDrop アプリケーションメインロジック
+         * 注意: 絵文字は一切使用しないこと
+         */
+        (function () {
+            'use strict';
+
+            // ストレージキー定数
+            const STORAGE_KEYS = {
+                SB_URL: 'filenup_supabase_url',
+                SB_KEY: 'filenup_supabase_key',
+                HISTORY: 'filenup_send_history',
+                DEMO_DB: 'filenup_demo_transfers'
+            };
+
+            // アプリケーション状態
+            const state = {
+                supabase: null,
+                isConnected: false,
+                selectedFiles: [],
+                currentPassword: '',
+                isShortPassword: false,
+                currentReceivedData: null
+            };
+
+            // DOM要素参照
+            const els = {
+                // ヘッダー・設定
+                connectionBadge: document.getElementById('connection-badge'),
+                connectionDot: document.getElementById('connection-dot'),
+                connectionText: document.getElementById('connection-text'),
+                openSettingsBtn: document.getElementById('open-settings-btn'),
+                settingsModal: document.getElementById('settings-modal'),
+                closeSettingsBtn: document.getElementById('close-settings-btn'),
+                sbUrlInput: document.getElementById('sb-url-input'),
+                sbKeyInput: document.getElementById('sb-key-input'),
+                saveSbBtn: document.getElementById('save-sb-btn'),
+                clearSbBtn: document.getElementById('clear-sb-btn'),
+                copySqlBtn: document.getElementById('copy-sql-btn'),
+                setupSqlCode: document.getElementById('setup-sql-code'),
+
+                // タブ
+                tabBtns: document.querySelectorAll('.tab-btn'),
+                tabPanels: document.querySelectorAll('.tab-panel'),
+                historyCountBadge: document.getElementById('history-count-badge'),
+
+                // 送信フォーム
+                sendForm: document.getElementById('send-form'),
+                dropZone: document.getElementById('drop-zone'),
+                fileInput: document.getElementById('file-input'),
+                fileSummaryBadge: document.getElementById('file-summary-badge'),
+                selectedFilesList: document.getElementById('selected-files-list'),
+                inputSubject: document.getElementById('input-subject'),
+                inputMessage: document.getElementById('input-message'),
+                previewPassword: document.getElementById('preview-password'),
+                previewPwCount: document.getElementById('preview-pw-count'),
+                pwModeBadge: document.getElementById('pw-mode-badge'),
+                regeneratePwBtn: document.getElementById('regenerate-pw-btn'),
+                toggleShortPw: document.getElementById('toggle-short-pw'),
+                selectExpiry: document.getElementById('select-expiry'),
+                selectLimit: document.getElementById('select-limit'),
+                submitSendBtn: document.getElementById('submit-send-btn'),
+                submitSendText: document.getElementById('submit-send-text'),
+
+                // 送信完了カード
+                sendResultCard: document.getElementById('send-result-card'),
+                resultPwLength: document.getElementById('result-pw-length'),
+                resultPasswordText: document.getElementById('result-password-text'),
+                copyResultPwBtn: document.getElementById('copy-result-pw-btn'),
+                resetSendBtn: document.getElementById('reset-send-btn'),
+
+                // 受信フォーム
+                receiveForm: document.getElementById('receive-form'),
+                receivePwInput: document.getElementById('receive-pw-input'),
+                clearReceiveInput: document.getElementById('clear-receive-input'),
+                submitReceiveBtn: document.getElementById('submit-receive-btn'),
+                submitReceiveText: document.getElementById('submit-receive-text'),
+                receiveErrorBox: document.getElementById('receive-error-box'),
+                receiveErrorMsg: document.getElementById('receive-error-msg'),
+
+                // 受信結果カード
+                receivedDataCard: document.getElementById('received-data-card'),
+                recvSubject: document.getElementById('recv-subject'),
+                recvCountStatus: document.getElementById('recv-count-status'),
+                recvExpiryStatus: document.getElementById('recv-expiry-status'),
+                recvMessageWrapper: document.getElementById('recv-message-wrapper'),
+                recvMessageContent: document.getElementById('recv-message-content'),
+                copyRecvMsgBtn: document.getElementById('copy-recv-msg-btn'),
+                recvFilesWrapper: document.getElementById('recv-files-wrapper'),
+                recvFileCount: document.getElementById('recv-file-count'),
+                recvFilesList: document.getElementById('recv-files-list'),
+                downloadAllBtn: document.getElementById('download-all-btn'),
+
+                // 履歴
+                historyList: document.getElementById('history-list'),
+                historyEmptyState: document.getElementById('history-empty-state'),
+                clearHistoryBtn: document.getElementById('clear-history-btn')
+            };
+
+            /**
+             * トースト通知表示
+             */
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                
+                const styles = {
+                    info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+                    success: 'bg-emerald-600 text-white border-emerald-500',
+                    error: 'bg-rose-600 text-white border-rose-500'
+                };
+
+                toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+                toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+                
+                container.appendChild(toast);
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', '-translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
+
+            /**
+             * クリップボードへのコピー（iFrame制限対応）
+             */
+            function copyToClipboard(text, successMsg = 'クリップボードにコピーしました') {
+                if (!text) return;
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg, 'success');
+                } catch (err) {
+                    showToast('コピーに失敗しました', 'error');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            }
+
+            /**
+             * HTMLエスケープ処理
+             */
+            function escapeHtml(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            /**
+             * ランダム英数字生成
+             */
+            function generateRandomAlphanumeric(length) {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                let result = '';
+                const array = new Uint32Array(length);
+                window.crypto.getRandomValues(array);
+                for (let i = 0; i < length; i++) {
+                    result += chars[array[i] % chars.length];
+                }
+                return result;
+            }
+
+            /**
+             * パスワード生成ロジック
+             * - 通常モード: 年(4)+月(2)+日(2)+時(2)+分(2)+秒(2)+ミリ秒(2桁調整=合計16桁) + ランダム英数字5桁 = 計21桁
+             * - 時間削除モード: ランダム英数字10桁
+             */
+            function generateTransferPassword(isShort = false) {
+                if (isShort) {
+                    return generateRandomAlphanumeric(10);
+                }
+
+                const now = new Date();
+                const year = String(now.getFullYear()); // 4桁
+                const month = String(now.getMonth() + 1).padStart(2, '0'); // 2桁
+                const day = String(now.getDate()).padStart(2, '0'); // 2桁
+                const hours = String(now.getHours()).padStart(2, '0'); // 2桁(24時間表記)
+                const minutes = String(now.getMinutes()).padStart(2, '0'); // 2桁
+                const seconds = String(now.getSeconds()).padStart(2, '0'); // 2桁
+                // ミリ秒(0〜999)を2桁に調整して日時部分を計16桁にする
+                const millis2 = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0'); // 2桁
+
+                const datePart = `${year}${month}${day}${hours}${minutes}${seconds}${millis2}`; // 16桁
+                const randomPart = generateRandomAlphanumeric(5); // 5桁
+
+                return `${datePart}${randomPart}`; // 合計21桁
+            }
+
+            /**
+             * パスワードプレビューの更新
+             */
+            function refreshPasswordPreview() {
+                state.currentPassword = generateTransferPassword(state.isShortPassword);
+                els.previewPassword.textContent = state.currentPassword;
+                els.previewPwCount.textContent = `${state.currentPassword.length}文字`;
+
+                if (state.isShortPassword) {
+                    els.pwModeBadge.textContent = '10桁 (ランダム英数字)';
+                } else {
+                    els.pwModeBadge.textContent = '21桁 (日時16桁+英数字5桁)';
+                }
+            }
+
+            /**
+             * ファイルサイズフォーマット
+             */
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 B';
+                const k = 1024;
+                const sizes = ['B', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            /**
+             * 日時フォーマット
+             */
+            function formatDateTime(isoString) {
+                if (!isoString) return '無期限';
+                const d = new Date(isoString);
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                const h = String(d.getHours()).padStart(2, '0');
+                const min = String(d.getMinutes()).padStart(2, '0');
+                return `${y}/${m}/${day} ${h}:${min}`;
+            }
+
+            /**
+             * 選択済みファイルリストの描画
+             */
+            function renderSelectedFiles() {
+                els.selectedFilesList.innerHTML = '';
+                const count = state.selectedFiles.length;
+                const totalSize = state.selectedFiles.reduce((acc, f) => acc + f.size, 0);
+                els.fileSummaryBadge.textContent = count > 0 ? `${count}件選択中 (${formatFileSize(totalSize)})` : '0件選択中';
+
+                state.selectedFiles.forEach((file, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800';
+                    li.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            <span class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">${escapeHtml(file.name)}</span>
+                            <span class="text-[11px] text-slate-400 shrink-0">${formatFileSize(file.size)}</span>
+                        </div>
+                        <button type="button" data-remove-idx="${index}" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="削除">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    `;
+                    els.selectedFilesList.appendChild(li);
+                });
+            }
+
+            /**
+             * ファイル追加処理（追加時にパスワードを最新時刻で再生成）
+             */
+            function handleFilesAdded(fileList) {
+                if (!fileList || fileList.length === 0) return;
+                const newFiles = Array.from(fileList);
+                state.selectedFiles = [...state.selectedFiles, ...newFiles];
+                renderSelectedFiles();
+                // ファイルアップロード時に現在時刻ベースの21桁（または10桁）パスワードを生成
+                refreshPasswordPreview();
+            }
+
+            /**
+             * Supabaseクライアント初期化
+             */
+            function initSupabase() {
+                const url = localStorage.getItem(STORAGE_KEYS.SB_URL) || '';
+                const key = localStorage.getItem(STORAGE_KEYS.SB_KEY) || '';
+                els.sbUrlInput.value = url;
+                els.sbKeyInput.value = key;
+
+                if (url && key && window.supabase) {
+                    try {
+                        state.supabase = window.supabase.createClient(url, key);
+                        state.isConnected = true;
+                        updateConnectionUI(true);
+                    } catch (e) {
+                        console.error('Supabase初期化エラー:', e);
+                        state.supabase = null;
+                        state.isConnected = false;
+                        updateConnectionUI(false);
+                    }
+                } else {
+                    state.supabase = null;
+                    state.isConnected = false;
+                    updateConnectionUI(false);
+                }
+            }
+
+            /**
+             * ヘッダー接続バッジの更新
+             */
+            function updateConnectionUI(connected) {
+                if (connected) {
+                    els.connectionBadge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+                    els.connectionDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+                    els.connectionText.textContent = 'Supabase接続中';
+                } else {
+                    els.connectionBadge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+                    els.connectionDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+                    els.connectionText.textContent = 'デモモード';
+                }
+            }
+
+            /**
+             * デモモード用ローカルDB操作
+             */
+            function getDemoDb() {
+                try {
+                    return JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_DB) || '{}');
+                } catch {
+                    return {};
+                }
+            }
+
+            function saveDemoDb(db) {
+                localStorage.setItem(STORAGE_KEYS.DEMO_DB, JSON.stringify(db));
+            }
+
+            /**
+             * 送信履歴管理
+             */
+            function getSendHistory() {
+                try {
+                    return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+                } catch {
+                    return [];
+                }
+            }
+
+            function addSendHistory(entry) {
+                const history = getSendHistory();
+                history.unshift(entry);
+                if (history.length > 50) history.pop();
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+                renderHistory();
+            }
+
+            function removeSendHistory(password) {
+                const history = getSendHistory().filter(item => item.password !== password);
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+                renderHistory();
+            }
+
+            /**
+             * 履歴一覧の描画
+             */
+            function renderHistory() {
+                const history = getSendHistory();
+                els.historyList.innerHTML = '';
+
+                if (history.length === 0) {
+                    els.historyEmptyState.classList.remove('hidden');
+                    els.historyCountBadge.classList.add('hidden');
+                    return;
+                }
+
+                els.historyEmptyState.classList.add('hidden');
+                els.historyCountBadge.classList.remove('hidden');
+                els.historyCountBadge.textContent = String(history.length);
+
+                history.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col gap-3';
+                    li.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
+                                        ${item.mode === 'supabase' ? 'Supabase' : 'デモ保存'}
+                                    </span>
+                                    <span class="text-xs text-slate-400">${formatDateTime(item.createdAt)}</span>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate mt-1">${escapeHtml(item.subject || '無題の転送')}</h3>
+                            </div>
+                            <button type="button" data-del-history="${escapeHtml(item.password)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="履歴から削除">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+                            <code class="font-mono text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 select-all">${escapeHtml(item.password)}</code>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-copy-pw="${escapeHtml(item.password)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition-colors">
+                                    コピー
+                                </button>
+                                <button type="button" data-open-recv="${escapeHtml(item.password)}" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium transition-colors">
+                                    受信確認
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
+                            <span>ファイル: ${item.fileCount}件</span>
+                            <span>期限: ${item.expiresAt ? formatDateTime(item.expiresAt) : '無期限'}</span>
+                            <span>上限: ${item.maxDownloads ? item.maxDownloads + '人' : '無制限'}</span>
+                        </div>
+                    `;
+                    els.historyList.appendChild(li);
+                });
+            }
+
+            /**
+             * 送信処理（Supabase または デモモード）
+             */
+            async function handleSendSubmit(e) {
+                e.preventDefault();
+
+                const subject = els.inputSubject.value.trim();
+                const message = els.inputMessage.value.trim();
+                const files = state.selectedFiles;
+
+                if (files.length === 0 && !message && !subject) {
+                    showToast('送信するファイルまたはメッセージを入力してください', 'error');
+                    return;
+                }
+
+                // 送信直前に最新パスワードを確定
+                const password = state.currentPassword || generateTransferPassword(state.isShortPassword);
+
+                // 有効期限計算
+                const expiryVal = els.selectExpiry.value;
+                let expiresAt = null;
+                if (expiryVal !== 'unlimited') {
+                    const days = parseInt(expiryVal, 10);
+                    const expDate = new Date();
+                    expDate.setDate(expDate.getDate() + days);
+                    expiresAt = expDate.toISOString();
+                }
+
+                // ダウンロード制限人数
+                const limitVal = els.selectLimit.value;
+                const maxDownloads = limitVal === 'unlimited' ? null : parseInt(limitVal, 10);
+
+                // UIロック
+                els.submitSendBtn.disabled = true;
+                els.submitSendText.textContent = 'アップロード処理中...';
+
+                try {
+                    const uploadedFilesMeta = [];
+
+                    if (state.isConnected && state.supabase) {
+                        // --- Supabase 本番アップロード ---
+                        for (let i = 0; i < files.length; i++) {
+                            const file = files[i];
+                            // Storageパスに日本語が含まれるとエラーになる場合があるため安全なファイル名キーを生成
+                            const ext = file.name.includes('.') ? '.' + file.name.split('.').pop() : '';
+                            const safeStoragePath = `${password}/${Date.now()}_${i}${ext}`;
+
+                            const { error: uploadError } = await state.supabase.storage
+                                .from('transfers')
+                                .upload(safeStoragePath, file, {
+                                    cacheControl: '3600',
+                                    upsert: false
+                                });
+
+                            if (uploadError) {
+                                throw new Error(`ファイルアップロード失敗 (${file.name}): ${uploadError.message}`);
+                            }
+
+                            const { data: publicUrlData } = state.supabase.storage
+                                .from('transfers')
+                                .getPublicUrl(safeStoragePath);
+
+                            uploadedFilesMeta.push({
+                                name: file.name,
+                                size: file.size,
+                                type: file.type,
+                                path: safeStoragePath,
+                                url: publicUrlData.publicUrl
+                            });
+                        }
+
+                        // DBメタデータ保存
+                        const { error: dbError } = await state.supabase
+                            .from('transfers')
+                            .insert([{
+                                password: password,
+                                subject: subject || null,
+                                message: message || null,
+                                files: uploadedFilesMeta,
+                                expires_at: expiresAt,
+                                max_downloads: maxDownloads,
+                                download_count: 0
+                            }]);
+
+                        if (dbError) {
+                            throw new Error(`データベース登録失敗: ${dbError.message}`);
+                        }
+
+                    } else {
+                        // --- デモモード（ローカルストレージ保存） ---
+                        for (let i = 0; i < files.length; i++) {
+                            const file = files[i];
+                            // デモ用にDataURLとして保持（サイズ制限に注意）
+                            if (file.size > 2 * 1024 * 1024) {
+                                throw new Error('デモモードでは1ファイル2MB以下にしてください（Supabase設定時は大容量に対応します）');
+                            }
+                            const dataUrl = await readFileAsDataURL(file);
+                            uploadedFilesMeta.push({
+                                name: file.name,
+                                size: file.size,
+                                type: file.type,
+                                path: `demo/${password}/${file.name}`,
+                                url: dataUrl
+                            });
+                        }
+
+                        const demoDb = getDemoDb();
+                        demoDb[password] = {
+                            password: password,
+                            subject: subject || null,
+                            message: message || null,
+                            files: uploadedFilesMeta,
+                            expires_at: expiresAt,
+                            max_downloads: maxDownloads,
+                            download_count: 0,
+                            created_at: new Date().toISOString()
+                        };
+                        saveDemoDb(demoDb);
+                    }
+
+                    // 履歴に追加
+                    addSendHistory({
+                        password: password,
+                        subject: subject,
+                        fileCount: files.length,
+                        expiresAt: expiresAt,
+                        maxDownloads: maxDownloads,
+                        createdAt: new Date().toISOString(),
+                        mode: state.isConnected ? 'supabase' : 'demo'
+                    });
+
+                    // 完了表示
+                    els.resultPasswordText.textContent = password;
+                    els.resultPwLength.textContent = String(password.length);
+                    els.sendResultCard.classList.remove('hidden');
+                    els.sendResultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                    showToast('転送データのアップロードが完了しました', 'success');
+
+                    // フォームリセットと次回用パスワード再生成
+                    state.selectedFiles = [];
+                    renderSelectedFiles();
+                    els.inputSubject.value = '';
+                    els.inputMessage.value = '';
+                    refreshPasswordPreview();
+
+                } catch (err) {
+                    console.error(err);
+                    showToast(err.message || '送信中にエラーが発生しました', 'error');
+                } finally {
+                    els.submitSendBtn.disabled = false;
+                    els.submitSendText.textContent = '送信してパスワードを発行';
+                }
+            }
+
+            function readFileAsDataURL(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            /**
+             * 受信（照会＆カウントアップ）処理
+             */
+            async function handleReceiveSubmit(e) {
+                if (e) e.preventDefault();
+
+                const password = els.receivePwInput.value.trim();
+                if (!password) {
+                    showToast('パスワードを入力してください', 'error');
+                    return;
+                }
+
+                els.receiveErrorBox.classList.add('hidden');
+                els.receivedDataCard.classList.add('hidden');
+                els.submitReceiveBtn.disabled = true;
+                els.submitReceiveText.textContent = '照会中...';
+
+                try {
+                    let record = null;
+
+                    if (state.isConnected && state.supabase) {
+                        // Supabaseからパスワードで検索
+                        const { data, error } = await state.supabase
+                            .from('transfers')
+                            .select('*')
+                            .eq('password', password)
+                            .maybeSingle();
+
+                        if (error) {
+                            throw new Error(`サーバー照会エラー: ${error.message}`);
+                        }
+                        if (!data) {
+                            throw new Error('指定されたパスワードのデータは見つかりませんでした。入力内容をご確認ください。');
+                        }
+                        record = data;
+                    } else {
+                        // デモモードから検索
+                        const demoDb = getDemoDb();
+                        record = demoDb[password] || null;
+                        if (!record) {
+                            throw new Error('指定されたパスワードのデータは見つかりませんでした（現在デモモードで動作中です）。');
+                        }
+                    }
+
+                    // 1. 有効期限チェック
+                    if (record.expires_at) {
+                        const now = new Date();
+                        const exp = new Date(record.expires_at);
+                        if (now > exp) {
+                            throw new Error(`このデータの有効期限（${formatDateTime(record.expires_at)}）は既に切れています。`);
+                        }
+                    }
+
+                    // 2. ダウンロード制限人数チェック
+                    const currentCount = record.download_count || 0;
+                    if (record.max_downloads !== null && record.max_downloads !== undefined) {
+                        if (currentCount >= record.max_downloads) {
+                            throw new Error(`ダウンロード制限人数（上限 ${record.max_downloads}人）に達しているため受け取りできません。`);
+                        }
+                    }
+
+                    // 3. 受け取りカウントを +1 更新 (1count)
+                    const nextCount = currentCount + 1;
+                    if (state.isConnected && state.supabase) {
+                        const { error: updateError } = await state.supabase
+                            .from('transfers')
+                            .update({ download_count: nextCount })
+                            .eq('id', record.id);
+
+                        if (updateError) {
+                            throw new Error(`受け取りカウントの更新に失敗しました: ${updateError.message}`);
+                        }
+                    } else {
+                        const demoDb = getDemoDb();
+                        if (demoDb[password]) {
+                            demoDb[password].download_count = nextCount;
+                            saveDemoDb(demoDb);
+                        }
+                    }
+
+                    record.download_count = nextCount;
+                    state.currentReceivedData = record;
+
+                    // 受信データの画面描画
+                    renderReceivedData(record);
+                    showToast('データの受信に成功しました', 'success');
+
+                } catch (err) {
+                    els.receiveErrorMsg.textContent = err.message;
+                    els.receiveErrorBox.classList.remove('hidden');
+                } finally {
+                    els.submitReceiveBtn.disabled = false;
+                    els.submitReceiveText.textContent = '照会して受け取る';
+                }
+            }
+
+            /**
+             * 受信データのUI描画
+             */
+            function renderReceivedData(record) {
+                els.recvSubject.textContent = record.subject || '無題の転送データ';
+                
+                const limitText = record.max_downloads ? `${record.max_downloads}人` : '無制限';
+                els.recvCountStatus.textContent = `受け取り回数: ${record.download_count} / ${limitText}`;
+                els.recvExpiryStatus.textContent = `有効期限: ${record.expires_at ? formatDateTime(record.expires_at) : '無期限'}`;
+
+                // メッセージ表示制御
+                if (record.message) {
+                    els.recvMessageWrapper.classList.remove('hidden');
+                    els.recvMessageContent.textContent = record.message;
+                } else {
+                    els.recvMessageWrapper.classList.add('hidden');
+                }
+
+                // ファイル一覧表示制御
+                const files = Array.isArray(record.files) ? record.files : [];
+                els.recvFilesList.innerHTML = '';
+
+                if (files.length > 0) {
+                    els.recvFilesWrapper.classList.remove('hidden');
+                    els.recvFileCount.textContent = String(files.length);
+                    
+                    if (files.length > 1) {
+                        els.downloadAllBtn.classList.remove('hidden');
+                    } else {
+                        els.downloadAllBtn.classList.add('hidden');
+                    }
+
+                    files.forEach((file, idx) => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800';
+                        li.innerHTML = `
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(file.name)}</p>
+                                    <p class="text-[11px] text-slate-400">${formatFileSize(file.size || 0)}</p>
+                                </div>
+                            </div>
+                            <button type="button" data-dl-idx="${idx}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                                <span>保存</span>
+                            </button>
+                        `;
+                        els.recvFilesList.appendChild(li);
+                    });
+                } else {
+                    els.recvFilesWrapper.classList.add('hidden');
+                }
+
+                els.receivedDataCard.classList.remove('hidden');
+            }
+
+            /**
+             * 単一ファイルの強制ダウンロード実行
+             */
+            async function triggerFileDownload(fileObj) {
+                if (!fileObj || !fileObj.url) return;
+                try {
+                    // DataURL（デモモード）の場合
+                    if (fileObj.url.startsWith('data:')) {
+                        const a = document.createElement('a');
+                        a.href = fileObj.url;
+                        a.download = fileObj.name || 'download';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        return;
+                    }
+
+                    // Supabase Storage URLの場合はBlob取得して元のファイル名で保存
+                    const response = await fetch(fileObj.url);
+                    if (!response.ok) throw new Error('ダウンロードに失敗しました');
+                    const blob = await response.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = fileObj.name || 'download';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                } catch (err) {
+                    // フォールバックとして新しいタブで開く
+                    window.open(fileObj.url, '_blank');
+                }
+            }
+
+            /**
+             * タブ切り替え
+             */
+            function switchTab(targetTab) {
+                els.tabBtns.forEach(btn => {
+                    const isMatch = btn.dataset.tab === targetTab;
+                    if (isMatch) {
+                        btn.className = 'tab-btn relative z-10 py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors text-indigo-600 dark:text-white bg-white dark:bg-slate-800 shadow-sm';
+                    } else {
+                        btn.className = 'tab-btn relative z-10 py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+                    }
+                });
+
+                els.tabPanels.forEach(panel => {
+                    if (panel.id === `panel-${targetTab}`) {
+                        panel.classList.remove('hidden');
+                    } else {
+                        panel.classList.add('hidden');
+                    }
+                });
+            }
+
+            /**
+             * イベントリスナー登録
+             */
+            function bindEvents() {
+                // タブ切り替え
+                els.tabBtns.forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+
+                // ファイル選択・ドラッグ＆ドロップ
+                els.dropZone.addEventListener('click', () => els.fileInput.click());
+                els.fileInput.addEventListener('change', (e) => {
+                    handleFilesAdded(e.target.files);
+                    els.fileInput.value = '';
+                });
+
+                els.dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    els.dropZone.classList.add('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/20');
+                });
+
+                els.dropZone.addEventListener('dragleave', () => {
+                    els.dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/20');
+                });
+
+                els.dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    els.dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/20');
+                    if (e.dataTransfer && e.dataTransfer.files) {
+                        handleFilesAdded(e.dataTransfer.files);
+                    }
+                });
+
+                // 選択ファイル個別削除
+                els.selectedFilesList.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-remove-idx]');
+                    if (!btn) return;
+                    const idx = parseInt(btn.dataset.removeIdx, 10);
+                    state.selectedFiles.splice(idx, 1);
+                    renderSelectedFiles();
+                });
+
+                // パスワード時間削除トグル（21桁 <-> 10桁切り替え）
+                els.toggleShortPw.addEventListener('change', (e) => {
+                    state.isShortPassword = e.target.checked;
+                    refreshPasswordPreview();
+                });
+
+                // パスワード再生成ボタン
+                els.regeneratePwBtn.addEventListener('click', () => {
+                    refreshPasswordPreview();
+                    showToast('新しいパスワードを生成しました');
+                });
+
+                // 送信フォーム実行
+                els.sendForm.addEventListener('submit', handleSendSubmit);
+
+                // 送信完了カードのコピー＆新規作成
+                els.copyResultPwBtn.addEventListener('click', () => {
+                    copyToClipboard(els.resultPasswordText.textContent, 'パスワードをコピーしました');
+                });
+                els.resetSendBtn.addEventListener('click', () => {
+                    els.sendResultCard.classList.add('hidden');
+                    refreshPasswordPreview();
+                });
+
+                // 受信フォーム
+                els.receiveForm.addEventListener('submit', handleReceiveSubmit);
+                els.receivePwInput.addEventListener('input', () => {
+                    if (els.receivePwInput.value.length > 0) {
+                        els.clearReceiveInput.classList.remove('hidden');
+                    } else {
+                        els.clearReceiveInput.classList.add('hidden');
+                    }
+                });
+                els.clearReceiveInput.addEventListener('click', () => {
+                    els.receivePwInput.value = '';
+                    els.clearReceiveInput.classList.add('hidden');
+                    els.receivePwInput.focus();
+                });
+
+                // 受信メッセージコピー
+                els.copyRecvMsgBtn.addEventListener('click', () => {
+                    copyToClipboard(els.recvMessageContent.textContent, 'メッセージをコピーしました');
+                });
+
+                // 受信ファイル個別ダウンロード
+                els.recvFilesList.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-dl-idx]');
+                    if (!btn || !state.currentReceivedData) return;
+                    const idx = parseInt(btn.dataset.dlIdx, 10);
+                    const fileObj = state.currentReceivedData.files[idx];
+                    triggerFileDownload(fileObj);
+                });
+
+                // 受信ファイル一括ダウンロード
+                els.downloadAllBtn.addEventListener('click', async () => {
+                    if (!state.currentReceivedData || !Array.isArray(state.currentReceivedData.files)) return;
+                    const files = state.currentReceivedData.files;
+                    showToast(`${files.length}件のファイルを順番にダウンロードします`);
+                    for (let i = 0; i < files.length; i++) {
+                        await triggerFileDownload(files[i]);
+                        await new Promise(r => setTimeout(r, 400));
+                    }
+                });
+
+                // 履歴リスト操作
+                els.historyList.addEventListener('click', (e) => {
+                    const copyBtn = e.target.closest('[data-copy-pw]');
+                    if (copyBtn) {
+                        copyToClipboard(copyBtn.dataset.copyPw, 'パスワードをコピーしました');
+                        return;
+                    }
+
+                    const openRecvBtn = e.target.closest('[data-open-recv]');
+                    if (openRecvBtn) {
+                        const pw = openRecvBtn.dataset.openRecv;
+                        switchTab('receive');
+                        els.receivePwInput.value = pw;
+                        els.clearReceiveInput.classList.remove('hidden');
+                        handleReceiveSubmit();
+                        return;
+                    }
+
+                    const delBtn = e.target.closest('[data-del-history]');
+                    if (delBtn) {
+                        removeSendHistory(delBtn.dataset.delHistory);
+                        showToast('履歴から削除しました');
+                    }
+                });
+
+                els.clearHistoryBtn.addEventListener('click', () => {
+                    localStorage.removeItem(STORAGE_KEYS.HISTORY);
+                    renderHistory();
+                    showToast('送信履歴をすべて消去しました');
+                });
+
+                // 設定モーダル開閉
+                els.openSettingsBtn.addEventListener('click', () => {
+                    els.settingsModal.classList.remove('hidden');
+                });
+                els.closeSettingsBtn.addEventListener('click', () => {
+                    els.settingsModal.classList.add('hidden');
+                });
+                els.settingsModal.addEventListener('click', (e) => {
+                    if (e.target === els.settingsModal) {
+                        els.settingsModal.classList.add('hidden');
+                    }
+                });
+
+                // Supabase設定保存・解除
+                els.saveSbBtn.addEventListener('click', () => {
+                    const url = els.sbUrlInput.value.trim();
+                    const key = els.sbKeyInput.value.trim();
+                    if (!url || !key) {
+                        showToast('URLとAnon Keyの両方を入力してください', 'error');
+                        return;
+                    }
+                    localStorage.setItem(STORAGE_KEYS.SB_URL, url);
+                    localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
+                    initSupabase();
+                    els.settingsModal.classList.add('hidden');
+                    showToast('Supabase設定を保存しました', 'success');
+                });
+
+                els.clearSbBtn.addEventListener('click', () => {
+                    localStorage.removeItem(STORAGE_KEYS.SB_URL);
+                    localStorage.removeItem(STORAGE_KEYS.SB_KEY);
+                    initSupabase();
+                    showToast('Supabase接続設定を解除し、デモモードに切り替えました');
+                });
+
+                // SQLコピー
+                els.copySqlBtn.addEventListener('click', () => {
+                    copyToClipboard(els.setupSqlCode.textContent, 'セットアップSQLをコピーしました');
+                });
+            }
+
+            // 初期化実行
+            if (document.readyState === 'loading') {
+                window.addEventListener('DOMContentLoaded', () => {
+                    initSupabase();
+                    refreshPasswordPreview();
+                    renderHistory();
+                    bindEvents();
+                });
+            } else {
+                initSupabase();
+                refreshPasswordPreview();
+                renderHistory();
+                bindEvents();
+            }
+        })();
+    </script>
 </body>
 </html>
